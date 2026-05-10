@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoPilot AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% if oauth_error %}
+    <div class="oauth-error-banner">{{ oauth_error }}</div>
+    {% endif %}
+
+    <div class="login-screen" id="login-screen" hidden>
+        <div class="login-card">
+            <div class="brand-mark login-mark" aria-hidden="true">A</div>
+            <h1>AutoPilot AI</h1>
+            <p class="login-tagline">Your personal productivity copilot. Sign in with Google to get started.</p>
+            <a class="google-signin" href="/login">
+                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16.1 19 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 7.1 29.5 5 24 5 16.3 5 9.6 9.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.2-2 13.9-5.2l-6.4-5.4C29.4 34.8 26.8 36 24 36c-5.3 0-9.7-3-11.3-7.2l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.7 2-2 3.8-3.8 5l6.4 5.4c-.5.4 6.1-4.3 6.1-14.4 0-1.3-.1-2.3-.4-3.5z"/></svg>
+                Sign in with Google
+            </a>
+            <p class="login-note">We'll ask for access to Gmail, Calendar, and your profile. Your data stays linked only to your account.</p>
+        </div>
+    </div>
+
+    <div class="app" id="app-shell" hidden>
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">A</div>
+                <div class="brand-text">
+                    <h1>AutoPilot AI</h1>
+                    <p>Your productivity copilot</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span class="status-pill" id="status-pill">Ready</span>
+                <button type="button" class="icon-btn" id="autospeak-toggle" title="Toggle auto read-aloud" aria-pressed="false">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                </button>
+                <button type="button" class="icon-btn" id="theme-toggle" title="Toggle theme">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                </button>
+                <button type="button" class="icon-btn" id="new-chat" title="New chat">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <div class="user-menu" id="user-menu">
+                    <button type="button" class="user-avatar" id="user-avatar" title="Account">
+                        <span id="user-avatar-letter">?</span>
+                    </button>
+                    <div class="user-dropdown" id="user-dropdown" hidden>
+                        <div class="user-info">
+                            <div class="user-name" id="user-name">—</div>
+                            <div class="user-email" id="user-email">—</div>
+                        </div>
+                        <button type="button" class="user-dropdown-item" id="logout-button">Sign out</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="chat" id="messages" aria-live="polite"></main>
+
+        <div class="composer-wrap">
+            <div class="feature-chips" id="feature-chips">
+                <button type="button" class="chip" data-feature="briefing">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/><path d="M4.93 4.93L7 7M17 17l2.07 2.07"/></svg>
+                    My briefing
+                </button>
+                <button type="button" class="chip" data-feature="inbox">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    Summarize inbox
+                </button>
+                <button type="button" class="chip" data-feature="email">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    Send email
+                </button>
+                <button type="button" class="chip" data-feature="reminder">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Set reminder
+                </button>
+                <button type="button" class="chip" data-feature="schedule">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    Upcoming events
+                </button>
+                <button type="button" class="chip" data-feature="research">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    Research topic
+                </button>
+                <button type="button" class="chip" data-feature="document">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    Summarize file
+                </button>
+            </div>
+
+            <form class="composer" id="chat-form" autocomplete="off">
+                <textarea id="chat-input" name="message" rows="1" placeholder="Message AutoPilot..." required></textarea>
+                <div class="composer-actions">
+                    <button type="button" class="voice-button" id="voice-button" title="Click to speak">
+                        <svg class="mic-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                    </button>
+                    <button type="submit" class="send-button" title="Send">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
+                </div>
+            </form>
+            <p class="composer-hint">Tap a chip, type freely, or hit the mic. Shift+Enter for newline.</p>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-backdrop" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-head">
+                <h3 id="modal-title">Tool</h3>
+                <button type="button" class="icon-btn" id="modal-close" title="Close">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

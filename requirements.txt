@@ -1,0 +1,14 @@
+Flask
+httpx
+requests
+python-dotenv
+dateparser
+beautifulsoup4
+pandas
+python-docx
+PyMuPDF
+google-api-python-client
+google-auth
+google-auth-oauthlib
+tavily-python
+supabase
